@@ -3,178 +3,303 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Deep Fake Detection</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Bootstrap CSS (optional for styling) -->
+  <title>DeepFake Detection AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
 </head>
 <body>
-  <div class="bg">
-    <div class="container">
-      <div class="row align-items-center justify-content-center">
-        <div class="col-12 my-auto">
-          <div class="logo text-center mb-3">
-            <img src="{% static 'images/logo1.png' %}" alt="Logo">
+  <div class="modern-bg">
+    <div class="container-fluid">
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+          <div class="modern-container">
+            <div class="header-section text-center mb-5">
+              <div class="logo-container">
+                <img src="{% static 'images/logo1.png' %}" alt="DeepFake Detection AI" class="logo-img">
+              </div>
+              <h1 class="main-title">DeepFake Detection AI</h1>
+              <p class="subtitle">Advanced AI-powered video authenticity verification</p>
           </div>
 
           {% if not video_processed %}
           <!-- Upload Form Section -->
-          <video width="100%" controls id="videos" style="display: none;">
+          <div class="upload-section">
+            <div class="video-preview-container" id="videoPreviewContainer" style="display: none;">
+              <video id="videos" controls class="video-preview">
             <source src="" id="video_source">
             Your browser does not support HTML5 video.
           </video>
-
-          <form method="POST" enctype="multipart/form-data" name="video-upload" id="video-upload" class="text-center mt-3 form">
-            {% csrf_token %}
-
-            <!-- Custom file input section -->
-            <div class="form-group">
-              <label for="videoInput">Upload Video:</label>
-              <input type="file" id="videoInput" name="upload_video_file" accept="video/*" style="display: none;">
-              <button type="button" id="chooseFileBtn" class="btn btn-primary">Choose Video</button>
-              <span id="fileName" class="ml-2 text-muted"></span>
             </div>
 
-            <!-- Slider section -->
-            <div class="form-group">
-              <label for="sequence_length">Sequence Length:</label>
-              <span id="slider-value"></span>
+            <form method="POST" enctype="multipart/form-data" name="video-upload" id="video-upload" class="upload-form">
+              {% csrf_token %}
+
+              <!-- File Upload Area -->
+              <div class="upload-area">
+                <div class="upload-icon">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Upload Video for Analysis</h3>
+                <p>Drag and drop your video file here or click to browse</p>
+                <input type="file" id="videoInput" name="upload_video_file" accept="video/*" class="file-input">
+                <button type="button" id="chooseFileBtn" class="upload-btn">
+                  <i class="fas fa-plus"></i> Choose Video File
+                </button>
+                <div id="fileName" class="file-name"></div>
+              </div>
+
+              <!-- Sequence Length Slider -->
+              <div class="slider-section">
+                <label for="sequence_length" class="slider-label">
+                  <i class="fas fa-cog"></i> Analysis Sequence Length
+                </label>
+                <div class="slider-container">
+                  <input type="range" id="custom-slider" min="0" max="5" value="0" class="custom-slider">
+                  <div class="slider-value">
+                    <span id="slider-value">10</span> frames
+                  </div>
+                </div>
               <input type="number" hidden id="sequence_length" name="sequence_length">
-              <input type="range" id="custom-slider" min="0" max="5" value="0">
-              <!-- Error messages can be placed here if needed -->
             </div>
 
-            <button id="videoUpload" type="submit" name="submit" class="btn btn-success mt-3 btn-block">Upload & Analyze</button>
+              <button id="videoUpload" type="submit" name="submit" class="analyze-btn">
+                <i class="fas fa-search"></i> Analyze Video
+              </button>
           </form>
+          </div>
 
           {% else %}
           <!-- Results Section -->
           <div class="results-section">
-            <h2 class="text-center mb-4">Analysis Results</h2>
-            
-            <!-- Main Result -->
-            <div class="result text-center mb-4">
+            <div class="results-header text-center mb-5">
+              <h2 class="results-title">Analysis Results</h2>
+              <div class="result-badge">
               {% if output == "REAL" %}
-                <h3 class="mx-auto">Conclusion: <span style="color:green">{{output}}</span>
-                  <img src="{% static 'images/thumpup.png' %}" alt="real" height="80px" width="auto">
-                </h3>
+                  <div class="result-status real">
+                    <i class="fas fa-check-circle"></i>
+                    <span class="status-text">AUTHENTIC</span>
+                  </div>
               {% else %}
-                <h3 class="mx-auto">Conclusion: <span style="color:red">{{output}}</span>
-                  <img src="{% static 'images/thumpdown.png' %}" alt="fake" height="80px" width="auto">
-                </h3>
+                  <div class="result-status fake">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span class="status-text">DEEPFAKE DETECTED</span>
+                  </div>
               {% endif %}
-              <h4>Overall Confidence: {{confidence}}%</h4>
-              <div class="mt-2">
-                <small class="text-muted">Mean: {{mean_confidence}}% | Std Dev: {{std_confidence}}%</small>
+                <div class="confidence-score">
+                  <span class="confidence-value">{{confidence}}%</span>
+                  <span class="confidence-label">Confidence</span>
+                </div>
               </div>
             </div>
 
-            <!-- Confidence Analysis Section -->
-            <div class="mt-5">
-              <h3 class="text-center mb-4">Confidence Analysis</h3>
-              
-              <div class="row">
-                <!-- Histogram -->
-                <div class="col-md-6 mb-4">
-                  <div class="card">
+            <!-- Visual Analysis Section - TOP PRIORITY -->
+            <div class="visual-analysis-section">
+              <div class="section-header">
+                <h3><i class="fas fa-images"></i> Visual Analysis</h3>
+                <p>Frame-by-frame breakdown and heatmap analysis</p>
+              </div>
+
+              <!-- Frames Split -->
+              <div class="analysis-card">
                     <div class="card-header">
-                      <h5 class="card-title mb-0">Confidence Distribution (Histogram)</h5>
+                  <h4><i class="fas fa-film"></i> Extracted Frames</h4>
+                  <span class="frame-count">{{preprocessed_images|length}} frames</span>
                     </div>
-                    <div class="card-body text-center">
-                      {% if confidence_histogram %}
-                        <img src="{% static confidence_histogram %}" class="img-fluid" alt="Confidence Histogram" style="max-width: 100%; height: auto;">
-                      {% endif %}
+                <div class="frames-gallery" id="preprocessed_images">
+                  {% for each_image in preprocessed_images %}
+                  <div class="frame-item">
+                    <img src="{% static each_image %}" class="frame-img" alt="Frame {{forloop.counter}}">
+                    <div class="frame-overlay">
+                      <span class="frame-number">{{forloop.counter}}</span>
                     </div>
+                  </div>
+                  {% endfor %}
                   </div>
                 </div>
                 
-                <!-- Line Graph -->
-                <div class="col-md-6 mb-4">
-                  <div class="card">
+              <!-- Heat Maps -->
+              <div class="analysis-card">
                     <div class="card-header">
-                      <h5 class="card-title mb-0">Frame-wise Confidence Trend</h5>
+                  <h4><i class="fas fa-thermometer-half"></i> Heatmap Analysis</h4>
+                  <span class="heatmap-count">{{heatmap_images|length}} heatmaps</span>
                     </div>
-                    <div class="card-body text-center">
-                      {% if confidence_line_graph %}
-                        <img src="{% static confidence_line_graph %}" class="img-fluid" alt="Confidence Line Graph" style="max-width: 100%; height: auto;">
-                      {% endif %}
+                <div class="heatmap-gallery" id="heatmap_images">
+                  {% for each_heatmap_image in heatmap_images %}
+                  <div class="heatmap-item">
+                    <img src="{% static each_heatmap_image %}" class="heatmap-img" alt="Heatmap {{forloop.counter}}">
+                    <div class="heatmap-overlay">
+                      <span class="heatmap-number">{{forloop.counter}}</span>
                     </div>
                   </div>
+                  {% endfor %}
                 </div>
               </div>
               
-              <!-- Summary Statistics -->
-              <div class="row mt-3">
-                <div class="col-12">
-                  <div class="card">
+              <!-- Face Cropped Frames -->
+              <div class="analysis-card">
                     <div class="card-header">
-                      <h5 class="card-title mb-0">Statistical Summary</h5>
+                  <h4><i class="fas fa-user"></i> Face Detection</h4>
+                  <span class="face-count">{{faces_cropped_images|length}} faces</span>
+                </div>
+                <div class="faces-gallery" id="faces_images">
+                  {% for each_image in faces_cropped_images %}
+                  <div class="face-item">
+                    <img src="{% static each_image %}" class="face-img" alt="Face {{forloop.counter}}">
+                    <div class="face-overlay">
+                      <span class="face-number">{{forloop.counter}}</span>
                     </div>
-                    <div class="card-body">
-                      <div class="row text-center">
-                        <div class="col-md-3">
-                          <h6>Overall Confidence</h6>
-                          <span class="badge badge-{% if confidence > 80 %}success{% elif confidence > 60 %}warning{% else %}danger{% endif %} p-2">{{confidence}}%</span>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Analysis Section -->
+            <div class="realtime-analysis-section">
+              <div class="section-header">
+                <h3><i class="fas fa-play-circle"></i> Real-time Analysis</h3>
+                <p>Live video playback with AI detection overlay</p>
                         </div>
-                        <div class="col-md-3">
-                          <h6>Mean Frame Confidence</h6>
-                          <span class="badge badge-info p-2">{{mean_confidence}}%</span>
+
+              <div class="video-analysis-container">
+                <div class="video-wrapper">
+                  <video id="videos" controls class="analysis-video">
+                    <source src="{{MEDIA_URL}}{{original_video}}" type="video/mp4" id="video_source">
+                    Your browser does not support HTML5 video.
+                  </video>
+                  <!-- Real-time detection status indicator -->
+                  <div class="detection-status" id="detectionStatus" style="display: none;">
+                    <i class="fas fa-eye"></i>
+                    <span>Live Detection Active</span>
                         </div>
-                        <div class="col-md-3">
-                          <h6>Standard Deviation</h6>
-                          <span class="badge badge-secondary p-2">{{std_confidence}}%</span>
                         </div>
-                        <div class="col-md-3">
-                          <h6>Total Frames</h6>
-                          <span class="badge badge-dark p-2">{{frame_confidences|length}}</span>
+
+                <div class="analysis-result">
+                  <div class="result-badge">
+                    {%if output == "REAL" %}
+                      <div class="result-status real">
+                        <i class="fas fa-check-circle"></i>
+                        <span class="status-text">AUTHENTIC</span>
                         </div>
+                    {%else%}
+                      <div class="result-status fake">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span class="status-text">DEEPFAKE DETECTED</span>
                       </div>
+                    {%endif%}
+                    <div class="confidence-score">
+                      <span class="confidence-value">{{confidence}}%</span>
+                      <span class="confidence-label">Confidence</span>
+                    </div>
+                  </div>
+                  
+                  <div class="confidence-details">
+                    <div class="confidence-item">
+                      <span class="label">Mean:</span>
+                      <span class="value">{{mean_confidence}}%</span>
+                    </div>
+                    <div class="confidence-item">
+                      <span class="label">Std Dev:</span>
+                      <span class="value">{{std_confidence}}%</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Additional Analysis -->
-            <div class="row mt-4">
-              <!-- Frames Split -->
-              <div class="col-md-4">
-                <h5>Frames Split</h5>
-                <div id="preprocessed_images" class="mb-2">
-                  {% for each_image in preprocessed_images %}
-                  <img src="{% static each_image %}" class="img-thumbnail m-1" width="80" height="60" />
-                  {% endfor %}
+            <!-- Statistical Analysis Section -->
+            <div class="statistical-analysis-section">
+              <div class="section-header">
+                <h3><i class="fas fa-chart-line"></i> Statistical Analysis</h3>
+                <p>Detailed confidence metrics and trend analysis</p>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-percentage"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h4>Overall Confidence</h4>
+                    <div class="stat-value">{{confidence}}%</div>
+                    <div class="stat-label">Detection Accuracy</div>
+                  </div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-chart-bar"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h4>Mean Confidence</h4>
+                    <div class="stat-value">{{mean_confidence}}%</div>
+                    <div class="stat-label">Average Frame Score</div>
+                  </div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-chart-area"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h4>Standard Deviation</h4>
+                    <div class="stat-value">{{std_confidence}}%</div>
+                    <div class="stat-label">Score Variability</div>
                 </div>
               </div>
 
-              <!-- Face Cropped Frames -->
-              <div class="col-md-4">
-                <h5>Face Cropped Frames</h5>
-                <div id="faces_images" class="mb-2">
-                  {% for each_image in faces_cropped_images %}
-                  <img src="{% static each_image %}" class="img-thumbnail m-1" width="60" height="60" />
-                  {% endfor %}
+                <div class="stat-card">
+                  <div class="stat-icon">
+                    <i class="fas fa-film"></i>
+                  </div>
+                  <div class="stat-content">
+                    <h4>Total Frames</h4>
+                    <div class="stat-value">{{frame_confidences|length}}</div>
+                    <div class="stat-label">Analyzed Frames</div>
+                  </div>
                 </div>
               </div>
 
-              <!-- Heat Maps -->
-              <div class="col-md-4">
-                <h5>Heat Maps</h5>
-                <div id="heatmap_images" class="mb-2">
-                  {% for each_heatmap_image in heatmap_images %}
-                  <img src="{% static each_heatmap_image %}" class="img-thumbnail m-1" width="50" height="60" />
-                  {% endfor %}
+              <!-- Charts Section -->
+              <div class="charts-section">
+                <div class="chart-container">
+                  <div class="chart-header">
+                    <h4><i class="fas fa-chart-line"></i> Confidence Trend</h4>
+                    <p>Frame-wise confidence progression</p>
+                  </div>
+                  <div class="chart-content">
+                    {% if confidence_line_graph %}
+                      <img src="{% static confidence_line_graph %}" class="chart-img" alt="Confidence Line Graph">
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="chart-container">
+                  <div class="chart-header">
+                    <h4><i class="fas fa-chart-bar"></i> Distribution</h4>
+                    <p>Confidence score distribution</p>
+                  </div>
+                  <div class="chart-content">
+                    {% if confidence_histogram %}
+                      <img src="{% static confidence_histogram %}" class="chart-img" alt="Confidence Histogram">
+                    {% endif %}
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- New Analysis Button -->
-            <div class="text-center mt-4">
-              <a href="/" class="btn btn-primary btn-lg">Analyze Another Video</a>
+            <!-- Action Section -->
+            <div class="action-section text-center">
+              <a href="/" class="new-analysis-btn">
+                <i class="fas fa-plus"></i> Analyze Another Video
+              </a>
             </div>
           </div>
           {% endif %}
+          </div>
         </div>
       </div>
     </div>
@@ -195,12 +320,12 @@
         valueDisplay.textContent = value;
       }
 
+      if (slider) {
       slider.addEventListener("input", function () {
         updateValue(parseInt(slider.value));
       });
-
       updateValue(parseInt(slider.value));
-      
+      }
 
       // File upload logic
       const videoInput = document.getElementById("videoInput");
@@ -208,25 +333,238 @@
       const fileNameLbl = document.getElementById("fileName");
       const video = document.getElementById("videos");
       const videoSource = document.getElementById("video_source");
+      const videoPreviewContainer = document.getElementById("videoPreviewContainer");
 
+      if (chooseBtn) {
       chooseBtn.addEventListener("click", () => {
         videoInput.click();
       });
+      }
 
+      if (videoInput) {
       videoInput.addEventListener("change", function () {
         const file = this.files[0];
         if (file) {
           const url = URL.createObjectURL(file);
           videoSource.src = url;
           video.load();
-          video.style.display = "block";
+            videoPreviewContainer.style.display = "block";
           fileNameLbl.textContent = file.name;
+            fileNameLbl.style.display = "block";
         } else {
-          video.style.display = "none";
+            videoPreviewContainer.style.display = "none";
           fileNameLbl.textContent = "";
-        }
+            fileNameLbl.style.display = "none";
+          }
+        });
+      }
+
+      // Add smooth scrolling for better UX
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
       });
+
+      // Add loading animation for form submission
+      const uploadForm = document.getElementById("video-upload");
+      if (uploadForm) {
+        uploadForm.addEventListener("submit", function() {
+          const analyzeBtn = document.getElementById("videoUpload");
+          if (analyzeBtn) {
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            analyzeBtn.disabled = true;
+          }
+        });
+      }
+
+      // Real-time face detection for results video
+      const resultsVideo = document.getElementById("videos");
+      const detectionStatus = document.getElementById("detectionStatus");
+      
+      if (resultsVideo) {
+        let detectionInterval;
+        let canvas;
+        let isDetecting = false;
+
+        // Load face-api models
+        Promise.all([
+          faceapi.nets.ssdMobilenetv1.loadFromUri('/static/json'),
+          faceapi.nets.tinyFaceDetector.loadFromUri('/static/json'),
+          faceapi.nets.faceLandmark68Net.loadFromUri('/static/json')
+        ]).then(() => {
+          console.log('Face detection models loaded successfully');
+          
+          // Show loading indicator
+          if (detectionStatus) {
+            detectionStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading face detection...';
+            detectionStatus.style.display = 'flex';
+          }
+
+          setTimeout(() => {
+            if (detectionStatus) {
+              detectionStatus.innerHTML = '<i class="fas fa-eye"></i> Ready for detection';
+              detectionStatus.className = 'detection-status';
+            }
+          }, 2000);
+
+        }).catch(error => {
+          console.error('Error loading face detection models:', error);
+          if (detectionStatus) {
+            detectionStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Detection failed';
+            detectionStatus.className = 'detection-status inactive';
+            detectionStatus.style.display = 'flex';
+          }
+        });
+
+        resultsVideo.addEventListener("playing", () => {
+          if (isDetecting) return;
+          isDetecting = true;
+
+          if (!canvas) {
+            canvas = faceapi.createCanvasFromMedia(resultsVideo);
+            canvas.style.position = "absolute";
+            canvas.style.top = resultsVideo.offsetTop + "px";
+            canvas.style.left = resultsVideo.offsetLeft + "px";
+            canvas.style.pointerEvents = "none";
+            canvas.style.zIndex = "10";
+            canvas.style.borderRadius = "12px";
+            resultsVideo.parentNode.appendChild(canvas);
+          }
+
+          // Show detection status
+          if (detectionStatus) {
+            detectionStatus.innerHTML = '<i class="fas fa-eye"></i> Live Detection Active';
+            detectionStatus.className = 'detection-status active';
+            detectionStatus.style.display = 'flex';
+          }
+
+          const displaySize = { 
+            width: resultsVideo.width, 
+            height: resultsVideo.height 
+          };
+          faceapi.matchDimensions(canvas, displaySize);
+
+          detectionInterval = setInterval(async () => {
+            try {
+              const detections = await faceapi.detectAllFaces(resultsVideo, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+                .withFaceLandmarks();
+              const resizedDetections = faceapi.resizeResults(detections, displaySize);
+              const ctx = canvas.getContext("2d");
+
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              canvas.style.top = resultsVideo.offsetTop + "px";
+              canvas.style.left = resultsVideo.offsetLeft + "px";
+
+              resizedDetections.forEach((result, i) => {
+                const output = "{{ output }}";
+                const confidence = "{{ confidence }}";
+                const detectionConfidence = Math.round(result.detection.score * 100);
+
+                const drawOptions = {
+                  label: `${output} ${confidence}%`,
+                  boxColor: output === 'REAL' ? '#00ff00' : '#ff0000',
+                  lineWidth: 4,
+                  drawLabelOptions: {
+                    fontSize: 16,
+                    fontColor: 'white',
+                    backgroundColor: output === 'REAL' ? 'rgba(0, 255, 0, 0.9)' : 'rgba(255, 0, 0, 0.9)',
+                    padding: 6,
+                    fontFamily: 'Arial, sans-serif',
+                    fontWeight: 'bold'
+                  }
+                };
+
+                const box = {
+                  x: result.detection.box.x,
+                  y: result.detection.box.y,
+                  width: result.detection.box.width,
+                  height: result.detection.box.height
+                };
+
+                const drawBox = new faceapi.draw.DrawBox(box, drawOptions);
+                drawBox.draw(canvas);
+
+                // Draw facial landmarks (red dots like in the image)
+                if (result.landmarks) {
+                  const landmarks = result.landmarks.positions;
+                  ctx.fillStyle = '#ff0000';
+                  ctx.strokeStyle = '#ff0000';
+                  
+                  // Draw eye landmarks (similar to the red dots in your image)
+                  landmarks.forEach((point, index) => {
+                    if (index >= 36 && index <= 47) { // Eye landmarks
+                      ctx.beginPath();
+                      ctx.arc(point.x, point.y, 3, 0, 2 * Math.PI);
+                      ctx.fill();
+                    }
+                  });
+                }
+              });
+
+              // Add face counter
+              if (resizedDetections.length > 0) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(10, 10, 200, 30);
+                ctx.fillStyle = 'white';
+                ctx.font = '14px Inter, sans-serif';
+                ctx.fillText(`Faces detected: ${resizedDetections.length}`, 15, 30);
+              }
+
+            } catch (error) {
+              console.log('Face detection error:', error);
+            }
+          }, 100); // Check every 100ms for better performance
+        });
+
+        resultsVideo.addEventListener("pause", () => {
+          if (detectionInterval) {
+            clearInterval(detectionInterval);
+            isDetecting = false;
+          }
+          if (detectionStatus) {
+            detectionStatus.innerHTML = '<i class="fas fa-pause"></i> Detection Paused';
+            detectionStatus.className = 'detection-status inactive';
+          }
+        });
+
+        resultsVideo.addEventListener("ended", () => {
+          if (detectionInterval) {
+            clearInterval(detectionInterval);
+            isDetecting = false;
+          }
+          if (detectionStatus) {
+            detectionStatus.innerHTML = '<i class="fas fa-stop"></i> Detection Stopped';
+            detectionStatus.className = 'detection-status inactive';
+          }
+        });
+
+        resultsVideo.addEventListener("seeking", () => {
+          if (canvas) {
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+          if (canvas && resultsVideo) {
+            canvas.style.top = resultsVideo.offsetTop + "px";
+            canvas.style.left = resultsVideo.offsetLeft + "px";
+          }
+        });
+      }
     });
   </script>
+
+  <!-- Face-API.js for real-time detection -->
+  <script src="{% static 'js/face-api.min.js' %}"></script>
 </body>
 </html>

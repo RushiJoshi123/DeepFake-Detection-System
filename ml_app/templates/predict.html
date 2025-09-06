@@ -2,127 +2,207 @@
 {% load static %}
 {%block content%}
 {%if no_faces%}
-<div class="container">
-  <div class="logo text-center mb-3"><img src="{% static 'images/logo1.png'%}" alt="Logo" ></div>
-  <hr />
-  <div class="alert alert-danger">
-    No faces detected. Cannot process the video.
-  </div>
-</div>
-{%else%}
-<div class="container">
-  <div class="logo text-center mb-3"><img src="{% static 'images/logo1.png'%}" alt="Logo" ></div>
-  <hr />
-
-  <h3>Frames Split</h3>
-  <div id="preprocessed_images" class="col-12 mt-4 mb-2">
-    {% for each_image in preprocessed_images %}
-    <img src="{%static each_image%}" class="preprocess" width=auto height="250" />
-    {%endfor%}
-  </div>
-
-
-  <h3>Face Cropped Frames</h3>
-  <div id="faces_images" class="col-12 mb-2">
-    {% for each_image in faces_cropped_images %}
-    <img src="{%static each_image%}" class="faces" width=auto height="150" />
-    {%endfor%}
-  </div>
-     <h3>Heat Maps</h3>
-  <div id="heatmap_images" class="col-12 mb-4 ">
-    {% for each_heatmap_image in heatmap_images %}
-    <img src="{%static each_heatmap_image%}" class="heat-map" width="100" height="150" />
-    {%endfor%}
-
-  </div>
-<div class="page-center">
-  <div class="result text-center">
-    <h3>Real time scanning : </h3>
-    <video height="320" width="640" id="predict-media" controls>
-      <source src="{{MEDIA_URL}}{{original_video}}" type="video/mp4" codecs="avc1.4d002a" />
-    </video>
-    {%if output == "REAL" %}
-    <h4 class="mx-auto">Conclusion: <span style="color:green">{{output}}</span>
-      <img src="{% static 'images/thumpup.png'%}" alt="real" height="100px" width=auto>
-      {%else%}
-      <h4 class="mx-auto">Conclusion: <span style="color:red">{{output}}</span>
-        <img src="{% static 'images/thumpdown.png'%}" alt="fake" height="100px" width=auto >
-      {%endif%}
-
-
-  </div>
-  <h3>Confidence : {{confidence}}%</h3>
-  <div class="mt-2 text-center">
-    <small class="text-muted">Mean: {{mean_confidence}}% | Std Dev: {{std_confidence}}%</small>
-  </div>
-  </div>
-
-  <!-- Confidence Analysis Section -->
-  <div class="mt-5">
-    <h3 class="text-center mb-4">Confidence Analysis</h3>
-    
-    <div class="row">
-      <!-- Line Graph -->
-      <div class="col-md-6 mb-4">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="card-title mb-0">Frame-wise Confidence Trend</h5>
+<div class="modern-bg">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-8">
+        <div class="modern-container">
+          <div class="header-section text-center mb-5">
+            <div class="logo-container">
+              <img src="{% static 'images/logo1.png'%}" alt="DeepFake Detection AI" class="logo-img">
+            </div>
+            <h1 class="main-title">DeepFake Detection hellodfd wolrd  AI</h1>
           </div>
-          <div class="card-body text-center">
-            {% if confidence_line_graph %}
-              <img src="{% static 'graph/' %}{{ confidence_line_graph }}" class="img-fluid" alt="Confidence Line Graph" style="max-width: 100%; height: auto;">
-            {% endif %}
-          </div>
-        </div>
-      </div>
-      
-      <!-- Histogram -->
-      <div class="col-md-6 mb-4">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="card-title mb-0">Confidence Distribution</h5>
-          </div>
-          <div class="card-body text-center">
-            {% if confidence_histogram %}
-              <img src="{% static 'graph/' %}{{ confidence_histogram }}" class="img-fluid" alt="Confidence Histogram" style="max-width: 100%; height: auto;">
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Summary Statistics -->
-    <div class="row mt-3">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h5 class="card-title mb-0">Statistical Summary</h5>
-          </div>
-          <div class="card-body">
-            <div class="row text-center">
-              <div class="col-md-3">
-                <h6>Overall Confidence</h6>
-                <span class="badge badge-{% if confidence > 80 %}success{% elif confidence > 60 %}warning{% else %}danger{% endif %} p-2">{{confidence}}%</span>
+          <div class="error-section">
+            <div class="error-card">
+              <div class="error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
               </div>
-              <div class="col-md-3">
-                <h6>Mean Frame Confidence</h6>
-                <span class="badge badge-info p-2">{{mean_confidence}}%</span>
-              </div>
-              <div class="col-md-3">
-                <h6>Standard Deviation</h6>
-                <span class="badge badge-secondary p-2">{{std_confidence}}%</span>
-              </div>
-              <div class="col-md-3">
-                <h6>Total Frames</h6>
-                <span class="badge badge-dark p-2">{{frame_confidences|length}}</span>
-              </div>
+              <h3>No Faces Detected</h3>
+              <p>Cannot process the video. Please ensure the video contains clear, visible faces.</p>
+              <a href="/" class="retry-btn">
+                <i class="fas fa-arrow-left"></i> Try Another Video
+              </a>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+</div>
+{%else%}
+<div class="modern-bg">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-8">
+        <div class="modern-container">
+          <div class="header-section text-center mb-5">
+            <div class="logo-container">
+              <img src="{% static 'images/logo1.png'%}" alt="DeepFake Detection AI" class="logo-img">
+            </div>
+            <h1 class="main-title">DeepFake Detection AI</h1>
+            <p class="subtitle">Real-time video analysis results</p>
+          </div>
 
+          <!-- Visual Analysis Section - TOP PRIORITY -->
+          <div class="visual-analysis-section">
+            <div class="section-header">
+              <h3><i class="fas fa-images"></i> Visual Analysis</h3>
+              <p>Frame-by-frame breakdown and heatmap analysis</p>
+            </div>
+
+            <!-- Frames Split -->
+            <div class="analysis-card">
+              <div class="card-header">
+                <h4><i class="fas fa-film"></i> Extracted Frames</h4>
+                <span class="frame-count">{{preprocessed_images|length}} frames</span>
+              </div>
+              <div class="frames-gallery" id="preprocessed_images">
+                {% for each_image in preprocessed_images %}
+                <div class="frame-item">
+                  <img src="{%static each_image%}" class="frame-img" alt="Frame {{forloop.counter}}">
+                  <div class="frame-overlay">
+                    <span class="frame-number">{{forloop.counter}}</span>
+                  </div>
+                </div>
+                {%endfor%}
+              </div>
+            </div>
+
+            <!-- Heat Maps -->
+            <div class="analysis-card">
+              <div class="card-header">
+                <h4><i class="fas fa-thermometer-half"></i> Heatmap Analysis</h4>
+                <span class="heatmap-count">{{heatmap_images|length}} heatmaps</span>
+              </div>
+              <div class="heatmap-gallery" id="heatmap_images">
+                {% for each_heatmap_image in heatmap_images %}
+                <div class="heatmap-item">
+                  <img src="{%static each_heatmap_image%}" class="heatmap-img" alt="Heatmap {{forloop.counter}}">
+                  <div class="heatmap-overlay">
+                    <span class="heatmap-number">{{forloop.counter}}</span>
+                  </div>
+                </div>
+                {%endfor%}
+              </div>
+            </div>
+
+            <!-- Face Cropped Frames -->
+            <div class="analysis-card">
+              <div class="card-header">
+                <h4><i class="fas fa-user"></i> Face Detection</h4>
+                <span class="face-count">{{faces_cropped_images|length}} faces</span>
+              </div>
+              <div class="faces-gallery" id="faces_images">
+                {% for each_image in faces_cropped_images %}
+                <div class="face-item">
+                  <img src="{%static each_image%}" class="face-img" alt="Face {{forloop.counter}}">
+                  <div class="face-overlay">
+                    <span class="face-number">{{forloop.counter}}</span>
+                  </div>
+                </div>
+                {%endfor%}
+              </div>
+            </div>
+          </div>
+<div class="video-wrapper">
+  <video id="predict-media" controls class="analysis-video" width="640" height="360">
+    <source src="{{MEDIA_URL}}{{original_video}}" type="video/mp4" codecs="avc1.4d002a" />
+    Your browser does not support HTML5 video.
+  </video>
+</div>
+
+          <!-- Statistical Analysis Section -->
+          <div class="statistical-analysis-section">
+            <div class="section-header">
+              <h3><i class="fas fa-chart-line"></i> Statistical Analysis</h3>
+              <p>Detailed confidence metrics and trend analysis</p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-content">
+                  <h4>Overall Confidence</h4>
+                  <div class="stat-value">{{confidence}}%</div>
+                  <div class="stat-label">Detection Accuracy</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-content">
+                  <h4>Mean Confidence</h4>
+                  <div class="stat-value">{{mean_confidence}}%</div>
+                  <div class="stat-label">Average Frame Score</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-chart-area"></i>
+                </div>
+                <div class="stat-content">
+                  <h4>Standard Deviation</h4>
+                  <div class="stat-value">{{std_confidence}}%</div>
+                  <div class="stat-label">Score Variability</div>
+                </div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <i class="fas fa-film"></i>
+                </div>
+                <div class="stat-content">
+                  <h4>Total Frames</h4>
+                  <div class="stat-value">{{frame_confidences|length}}</div>
+                  <div class="stat-label">Analyzed Frames</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+              <div class="chart-container">
+                <div class="chart-header">
+                  <h4><i class="fas fa-chart-line"></i> Confidence Trend</h4>
+                  <p>Frame-wise confidence progression</p>
+                </div>
+                <div class="chart-content">
+                  {% if confidence_line_graph %}
+                    <img src="{% static 'graph/' %}{{ confidence_line_graph }}" class="chart-img" alt="Confidence Line Graph">
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <div class="chart-header">
+                  <h4><i class="fas fa-chart-bar"></i> Distribution</h4>
+                  <p>Confidence score distribution</p>
+                </div>
+                <div class="chart-content">
+                  {% if confidence_histogram %}
+                    <img src="{% static 'graph/' %}{{ confidence_histogram }}" class="chart-img" alt="Confidence Histogram">
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Section -->
+          <div class="action-section text-center">
+            <a href="/" class="new-analysis-btn">
+              <i class="fas fa-plus"></i> Analyze Another Video
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 {%endif%}
@@ -130,64 +210,128 @@
 {% block js_cripts %}
 <script src="{% static 'js/face-api.min.js' %}"></script>
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const video = document.getElementById("predict-media");
+document.addEventListener("DOMContentLoaded", async () => {
+  const video = document.getElementById("predict-media");
+  let canvas;
+  let detectionInterval;
+  let isDetecting = false;
 
-    Promise.all([
+  // Load face detection models
+  try {
+    await Promise.all([
       faceapi.nets.ssdMobilenetv1.loadFromUri('/static/json'),
-      faceapi.nets.tinyFaceDetector.loadFromUri('/static/json')
+      faceapi.nets.tinyFaceDetector.loadFromUri('/static/json'),
+      faceapi.nets.faceLandmark68Net.loadFromUri('/static/json')
     ]);
+    console.log('Face detection models loaded successfully');
+  } catch (err) {
+    console.error('Error loading face detection models:', err);
+  }
 
-    let detectionInterval;
+  video.addEventListener("playing", () => {
+    if (isDetecting) return;
+    isDetecting = true;
 
-    video.addEventListener("playing", () => {
-      let canvas = document.querySelector("canvas");
+    // Create overlay canvas if it doesn't exist
+    if (!canvas) {
+      canvas = faceapi.createCanvasFromMedia(video);
+      canvas.style.position = "absolute";
+      canvas.style.top = video.offsetTop + "px";
+      canvas.style.left = video.offsetLeft + "px";
+      canvas.style.pointerEvents = "none";
+      canvas.style.zIndex = "10";
+      canvas.style.borderRadius = "12px";
+      video.parentNode.appendChild(canvas);
+    }
 
-      if (!canvas) {
-        canvas = faceapi.createCanvasFromMedia(video);
-        canvas.style.position = "absolute";
-        canvas.style.top = video.offsetTop + "px";
-        canvas.style.left = video.offsetLeft + "px";
-        document.body.appendChild(canvas);
-      }
+    const displaySize = { width: video.width, height: video.height };
+    faceapi.matchDimensions(canvas, displaySize);
 
-      const displaySize = { width: video.width, height: video.height - 60 };
-      faceapi.matchDimensions(canvas, displaySize);
+    detectionInterval = setInterval(async () => {
+      try {
+        const detections = await faceapi
+          .detectAllFaces(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+          .withFaceLandmarks();
 
-      detectionInterval = setInterval(async () => {
-        const detections = await faceapi.detectAllFaces(video);
         const resizedDetections = faceapi.resizeResults(detections, displaySize);
         const ctx = canvas.getContext("2d");
-
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        canvas.style.top = video.offsetTop + "px";
-        canvas.style.left = video.offsetLeft + "px";
 
-        resizedDetections.forEach((result, i) => {
+        resizedDetections.forEach(det => {
           const output = "{{ output }}";
           const confidence = "{{ confidence }}";
 
+          // Draw bounding box
           const drawOptions = {
             label: `${output} ${confidence}%`,
-            boxColor: output === 'REAL' ? '#0f0' : '#f00'
+            boxColor: output === 'REAL' ? '#00ff00' : '#ff0000',
+            lineWidth: 3,
+            drawLabelOptions: {
+              fontSize: 14,
+              fontColor: 'white',
+              backgroundColor: output === 'REAL' ? 'rgba(0, 255, 0, 0.8)' : 'rgba(255, 0, 0, 0.8)',
+              padding: 4,
+              fontFamily: 'Arial, sans-serif',
+              fontWeight: 'bold'
+            }
           };
+          const box = det.detection.box;
+          new faceapi.draw.DrawBox(box, drawOptions).draw(canvas);
 
-          const box = {
-            x: result.box.x,
-            y: result.box.y,
-            width: 100,
-            height: 100
-          };
-
-          const drawBox = new faceapi.draw.DrawBox(box, drawOptions);
-          drawBox.draw(canvas);
+          // Draw landmarks (e.g., eyes)
+          if (det.landmarks) {
+            ctx.fillStyle = '#ff0000';
+            det.landmarks.positions.forEach((pt, index) => {
+              if (index >= 36 && index <= 47) { // eye points
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 2.5, 0, 2 * Math.PI);
+                ctx.fill();
+              }
+            });
+          }
         });
-      }, 1);
-    });
 
-    video.addEventListener("pause", () => {
+        // Draw face count
+        if (resizedDetections.length > 0) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.fillRect(10, 10, 160, 25);
+          ctx.fillStyle = 'white';
+          ctx.font = '14px Arial, sans-serif';
+          ctx.fillText(`Faces detected: ${resizedDetections.length}`, 15, 28);
+        }
+
+      } catch (err) {
+        console.error('Face detection error:', err);
+      }
+    }, 100);
+  });
+
+  // Stop detection when video paused or ended
+  ['pause', 'ended'].forEach(evt => {
+    video.addEventListener(evt, () => {
       clearInterval(detectionInterval);
+      isDetecting = false;
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     });
   });
+
+  // Clear canvas on seeking
+  video.addEventListener("seeking", () => {
+    if (canvas) {
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    }
+  });
+
+  // Keep canvas aligned on window resize
+  window.addEventListener('resize', () => {
+    if (canvas) {
+      canvas.style.top = video.offsetTop + "px";
+      canvas.style.left = video.offsetLeft + "px";
+    }
+  });
+});
 </script>
 {% endblock %}
