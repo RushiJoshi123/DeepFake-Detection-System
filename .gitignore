@@ -6,5 +6,3 @@ models/*
 uploaded_images/*
 
 uploaded_videos/*
-!uploaded_videos/Readme.txt
-
